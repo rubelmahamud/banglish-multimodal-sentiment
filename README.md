@@ -1,5 +1,7 @@
 # Explainable Multimodal Sentiment Analysis of Code-Mixed Bangladeshi Product Reviews
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rubelmahamud/banglish-multimodal-sentiment/blob/main/notebooks/banglishrev_5k_pipeline.ipynb)
+
 BSc thesis project, Department of Computer Science and Engineering, World University of Bangladesh.
 
 **Team (Batch 66/B):** Rubel Mahamud (4055), Mahfujul Islam Ahad (4053), Md. Mezbaul Hasan (4052)
@@ -31,6 +33,8 @@ size. `data/sample_100.csv` has 100 random rows so the format can be seen.
 ## Repository structure
 
 ```
+notebooks/
+  banglishrev_5k_pipeline.ipynb   runs everything below in Colab, step by step
 src/
   build_banglishrev_random5k.py   builds the 5,000-review subset from Hugging Face
   dataset_stats.py                first analysis of the subset, makes the tables and charts
@@ -44,6 +48,17 @@ docs/
 ```
 
 ## How to run
+
+### Option 1: Google Colab (easiest)
+
+Open `notebooks/banglishrev_5k_pipeline.ipynb` with the "Open In Colab" button above and run all cells
+(Runtime -> Run all). It gets the code, builds the 5,000-review subset, checks that it matches ours
+(4,237 positive, 218 neutral, 545 negative), and makes all the tables and charts. No GPU is needed.
+
+The repository is private, so Colab needs a GitHub token to clone it: add a Colab secret named
+`GITHUB_TOKEN` (key icon on the left) before running the first cell.
+
+### Option 2: On your own computer
 
 ```bash
 pip install -r requirements.txt
