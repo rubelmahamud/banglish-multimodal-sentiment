@@ -1,0 +1,17 @@
+# Full dataset and images are too big for GitHub (see README, "Dataset")
+data/dataset.jsonl
+data/dataset.csv
+data/images/
+out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
