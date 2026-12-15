@@ -56,10 +56,8 @@ docs/
 
 Open `notebooks/banglishrev_5k_pipeline.ipynb` with the "Open In Colab" button above and run all cells
 (Runtime -> Run all). It gets the code, builds the 5,000-review subset, checks that it matches ours
-(4,237 positive, 218 neutral, 545 negative), and makes all the tables and charts. No GPU is needed.
-
-The repository is private, so Colab needs a GitHub token to clone it: add a Colab secret named
-`GITHUB_TOKEN` (key icon on the left) before running the first cell.
+(4,237 positive, 218 neutral, 545 negative), and makes all the tables and charts. No GPU is needed,
+and no login or token is needed to get the code.
 
 ### Option 2: On your own computer
 
