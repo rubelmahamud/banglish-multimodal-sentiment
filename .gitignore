@@ -1,6 +1,5 @@
-# Full dataset and images are too big for GitHub (see README, "Dataset")
+# JSONL copy and images are too big for GitHub (data/dataset.csv is pushed)
 data/dataset.jsonl
-data/dataset.csv
 data/images/
 out/
 

@@ -27,8 +27,10 @@ random subset of **5,000 reviews with images** using `src/build_banglishrev_rand
   - `weak_label`: from star rating (1-2 negative, 3 neutral, 4-5 positive)
   - `lang_group`: bangla / english / banglish / code_mixed, from a simple letter and word rule
 
-The full subset (`data/dataset.jsonl`, `data/dataset.csv`, images) is not pushed here because of its
-size. `data/sample_100.csv` has 100 random rows so the format can be seen.
+The full 5,000-review subset is in `data/dataset.csv` (one row per review; the list columns
+`product_score_counts`, `image_urls` and `image_files` are stored as JSON text). The images and
+`data/dataset.jsonl` are not pushed because of their size. The images can be opened from the links in
+`image_urls`, or rebuilt with the notebook. `data/sample_100.csv` has 100 random rows for a quick look.
 
 ## Repository structure
 
@@ -39,7 +41,8 @@ src/
   build_banglishrev_random5k.py   builds the 5,000-review subset from Hugging Face
   dataset_stats.py                first analysis of the subset, makes the tables and charts
 data/
-  sample_100.csv                  100 example rows (full data is kept locally)
+  dataset.csv                     the full 5,000-review subset
+  sample_100.csv                  100 example rows
 results/
   summary.md                      numbers used in Chapter 1
   figures/                        charts
