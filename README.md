@@ -61,9 +61,17 @@ and no login or token is needed to get the code.
 
 ### Option 2: On your own computer
 
+If you only want the analysis, you do not need to build anything. `data/dataset.csv` is already in
+the repo, and the script reads it when `data/dataset.jsonl` is not there:
+
 ```bash
 pip install -r requirements.txt
+python src/dataset_stats.py
+```
 
+To build the subset again from BanglishRev (this also downloads the images):
+
+```bash
 # 1. build the subset (downloads only what is needed, writes to ./out)
 python src/build_banglishrev_random5k.py --target 5000 --zips 8
 

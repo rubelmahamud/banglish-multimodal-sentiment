@@ -1,7 +1,9 @@
 """
 First look at our 5,000-review subset (EDA).
 
-It reads data/dataset.jsonl (made by build_banglishrev_random5k.py) and writes:
+It reads data/dataset.jsonl (made by build_banglishrev_random5k.py). If that file is
+not there (it is not pushed to GitHub), it reads data/dataset.csv instead, so the
+script also works right after cloning the repo. It writes:
   results/summary.md        the numbers we use in Chapter 1 (Tables 1.2 to 1.5)
   results/figures/*.png     simple charts
   data/sample_100.csv       100 random rows, so anyone can see the data format
@@ -18,7 +20,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-DATA = "data/dataset.jsonl"
+DATA_JSONL = "data/dataset.jsonl"
+DATA_CSV = "data/dataset.csv"
+JSON_COLS = ["product_score_counts", "image_urls", "image_files"]  # stored as JSON text in the CSV
 OUT = "results"
 FIG = os.path.join(OUT, "figures")
 
@@ -80,11 +84,26 @@ def bar_chart(counts, title, xlabel, fname, horizontal=False):
     plt.close(fig)
 
 
+def load_data():
+    """Read the JSONL file if we have it, otherwise the CSV from GitHub."""
+    if os.path.exists(DATA_JSONL):
+        return pd.read_json(DATA_JSONL, lines=True), DATA_JSONL
+    if not os.path.exists(DATA_CSV):
+        raise SystemExit(f"No data found. Put {DATA_JSONL} or {DATA_CSV} in place first.")
+    # keep_default_na=False keeps texts like "NA" or empty replies as normal strings
+    df = pd.read_csv(DATA_CSV, encoding="utf-8-sig", keep_default_na=False,
+                     dtype={"buyer": str})
+    for col in JSON_COLS:
+        df[col] = df[col].apply(json.loads)
+    return df, DATA_CSV
+
+
 def main():
     os.makedirs(FIG, exist_ok=True)
     setup_style()
 
-    df = pd.read_json(DATA, lines=True)
+    df, source = load_data()
+    print("Reading", source)
     df["words"] = df["review_text"].str.split().str.len()
     n = len(df)
 
@@ -141,7 +160,7 @@ def main():
     ]
 
     lines = ["# Subset summary", "",
-             "Made by `src/dataset_stats.py` from `data/dataset.jsonl`.", "",
+             f"Made by `src/dataset_stats.py` from `{source}`.", "",
              "## Overview", "", "| Item | Value |", "|---|---|"]
     lines += [f"| {k} | {v} |" for k, v in summary]
 
