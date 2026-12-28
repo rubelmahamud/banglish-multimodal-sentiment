@@ -1,0 +1,3 @@
+type,n,important_drop,random_drop
+image (Grad-CAM),50,0.0546,0.004
+text (SHAP),50,0.2723,0.055

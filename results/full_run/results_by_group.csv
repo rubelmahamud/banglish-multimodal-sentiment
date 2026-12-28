@@ -1,0 +1,7 @@
+model,long (>5 words),short (<=5 words),bangla script,latin script,mixed script
+TF-IDF + LR,0.706,0.678,0.694,0.709,0.682
+BanglishBERT,0.744,0.668,0.715,0.743,0.770
+XLM-RoBERTa,0.747,0.653,0.736,0.738,0.712
+EfficientNet-B0,0.361,0.393,0.369,0.366,0.328
+Early fusion,0.741,0.635,0.723,0.730,0.710
+Late fusion,0.743,0.652,0.737,0.731,0.700
