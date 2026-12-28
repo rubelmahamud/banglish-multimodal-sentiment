@@ -1,15 +1,19 @@
 """
-First look at our 5,000-review subset (EDA).
+First look at our subsets (EDA): summary tables and simple charts.
 
-It reads data/dataset.jsonl (made by build_banglishrev_random5k.py). If that file is
-not there (it is not pushed to GitHub), it reads data/dataset.csv instead, so the
-script also works right after cloning the repo. It writes:
-  results/summary.md        the numbers we use in Chapter 1 (Tables 1.2 to 1.5)
-  results/figures/*.png     simple charts
-  data/sample_100.csv       100 random rows, so anyone can see the data format
+  --subset random5k  (default) the random 5,000-review subset
+                     reads data/dataset.jsonl, or data/dataset.csv if the JSONL file is not there
+                     writes results/summary.md (Tables 1.2 to 1.5 in Chapter 1) and results/figures/
+  --subset balanced  the balanced 12,000-review subset (build_banglishrev_balanced.py)
+                     reads data/dataset_balanced.jsonl, or data/dataset_balanced.csv
+                     writes results/balanced/summary.md (Table 1.6) and results/balanced/figures/
+
+The JSONL files are not pushed to GitHub, so after cloning the repo the CSV files are used.
 
 Run:  python src/dataset_stats.py
+      python src/dataset_stats.py --subset balanced
 """
+import argparse
 import json
 import os
 import re
@@ -20,10 +24,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-DATA_JSONL = "data/dataset.jsonl"
-DATA_CSV = "data/dataset.csv"
+SUBSETS = {
+    # name: (JSONL file, CSV file, output folder, title)
+    "random5k": ("data/dataset.jsonl", "data/dataset.csv", "results", "Random 5,000-review subset"),
+    "balanced": ("data/dataset_balanced.jsonl", "data/dataset_balanced.csv", "results/balanced",
+                 "Balanced 12,000-review subset"),
+}
 JSON_COLS = ["product_score_counts", "image_urls", "image_files"]  # stored as JSON text in the CSV
-OUT = "results"
+DATA_JSONL, DATA_CSV, OUT, TITLE = SUBSETS["random5k"]
 FIG = os.path.join(OUT, "figures")
 
 BLUE = "#257de0"
@@ -94,11 +102,17 @@ def load_data():
     df = pd.read_csv(DATA_CSV, encoding="utf-8-sig", keep_default_na=False,
                      dtype={"buyer": str})
     for col in JSON_COLS:
-        df[col] = df[col].apply(json.loads)
+        if col in df:          # the balanced subset has no image_files column
+            df[col] = df[col].apply(json.loads)
     return df, DATA_CSV
 
 
 def main():
+    global DATA_JSONL, DATA_CSV, OUT, TITLE, FIG
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--subset", choices=sorted(SUBSETS), default="random5k")
+    DATA_JSONL, DATA_CSV, OUT, TITLE = SUBSETS[ap.parse_args().subset]
+    FIG = os.path.join(OUT, "figures")
     os.makedirs(FIG, exist_ok=True)
     setup_style()
 
@@ -159,7 +173,7 @@ def main():
         ("Duplicate review texts", f"{df['review_text'].duplicated().sum()}"),
     ]
 
-    lines = ["# Subset summary", "",
+    lines = ["# Subset summary" if OUT == "results" else f"# {TITLE}: summary", "",
              f"Made by `src/dataset_stats.py` from `{source}`.", "",
              "## Overview", "", "| Item | Value |", "|---|---|"]
     lines += [f"| {k} | {v} |" for k, v in summary]
@@ -186,15 +200,8 @@ def main():
     with open(os.path.join(OUT, "summary.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 
-    # ---- small sample for the repo (full data is not pushed)
-    cols = ["product_id", "root_category", "category", "rating", "weak_label",
-            "lang_group", "review_text", "review_date", "num_images", "image_urls"]
-    sample = df.sample(100, random_state=42)[cols].copy()
-    sample["image_urls"] = sample["image_urls"].apply(json.dumps)
-    sample.to_csv("data/sample_100.csv", index=False, encoding="utf-8-sig")
-
     print(f"{n} reviews | labels: {dict(Counter(df['weak_label']))}")
-    print(f"wrote {OUT}/summary.md, {len(os.listdir(FIG))} figures, data/sample_100.csv")
+    print(f"wrote {OUT}/summary.md and {len(os.listdir(FIG))} figures")
 
 
 if __name__ == "__main__":

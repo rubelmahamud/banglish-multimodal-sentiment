@@ -38,7 +38,8 @@ A random subset of **5,000 reviews with images**, built with `src/build_banglish
 The full 5,000-review subset is in `data/dataset.csv` (one row per review; the list columns
 `product_score_counts`, `image_urls` and `image_files` are stored as JSON text). The images and
 `data/dataset.jsonl` are not pushed because of their size. The images can be opened from the links in
-`image_urls`, or rebuilt with the notebook. `data/sample_100.csv` has 100 random rows for a quick look.
+`image_urls`, or rebuilt with the notebook. `data/sample_100_dataset.csv` has 100 random rows of this
+subset with all columns, for a quick look.
 
 This subset showed that only 4.4% of the reviews are neutral (218 reviews). That is too few for a model
 to learn the neutral class, so we made a second, class-balanced subset for the experiments.
@@ -57,6 +58,9 @@ It is built with `src/build_banglishrev_balanced.py`:
 - Labels, `lang_group` and the buyer ID hash are made the same way as in the 5k subset.
 - Images are not stored. The notebook downloads the first image of each review from its URL.
 
+The summary of this subset is in [results/balanced/summary.md](results/balanced/summary.md)
+(made with `python src/dataset_stats.py --subset balanced`).
+
 ## Repository structure
 
 ```
@@ -70,10 +74,10 @@ src/
 data/
   dataset.csv                     the random 5,000-review subset
   dataset_balanced.csv            the balanced 12,000-review subset (used for the models)
-  sample_100.csv                  100 example rows
+  sample_100_dataset.csv          100 example rows of the 5k subset
 results/
-  summary.md                      numbers used in Chapter 1
-  figures/                        charts
+  summary.md, figures/            numbers and charts of the 5k subset (Chapter 1, Tables 1.2 to 1.5)
+  balanced/                       numbers and charts of the balanced 12k subset (Table 1.6)
 docs/
   Thesis_Proposal_...pdf          our approved proposal
 ```
