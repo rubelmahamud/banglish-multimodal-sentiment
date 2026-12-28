@@ -1,7 +1,13 @@
-# JSONL copy and images are too big for GitHub (data/dataset.csv is pushed)
+# JSONL copies and images are too big for GitHub (the CSV files are pushed)
 data/dataset.jsonl
+data/dataset_balanced.jsonl
 data/images/
 out/
+out_balanced/
+
+# images and outputs made by the full research notebook
+work/
+notebooks/work/
 
 # Python
 __pycache__/

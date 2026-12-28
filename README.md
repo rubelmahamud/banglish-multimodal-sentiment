@@ -1,5 +1,9 @@
 # Explainable Multimodal Sentiment Analysis of Code-Mixed Bangladeshi Product Reviews
 
+**Full research notebook (models + explanations, needs a T4 GPU):**
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rubelmahamud/banglish-multimodal-sentiment/blob/main/notebooks/full_research_pipeline.ipynb)
+
+**First data analysis of the random 5k subset (no GPU needed):**
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rubelmahamud/banglish-multimodal-sentiment/blob/main/notebooks/banglishrev_5k_pipeline.ipynb)
 
 BSc thesis project, Department of Computer Science and Engineering, World University of Bangladesh.
@@ -17,8 +21,12 @@ for example which words and which part of the image were important.
 ## Dataset
 
 We use [BanglishRev](https://huggingface.co/datasets/BanglishRev/bangla-english-and-code-mixed-ecommerce-review-dataset)
-(1.74 million reviews, about 54 GB with images). It is too big for us to use fully, so we built a
-random subset of **5,000 reviews with images** using `src/build_banglishrev_random5k.py`.
+(1.74 million reviews, about 54 GB with images). It is too big for us to use fully, so we use two
+subsets.
+
+### 1. Random 5k subset (first analysis, Chapter 1)
+
+A random subset of **5,000 reviews with images**, built with `src/build_banglishrev_random5k.py`.
 
 - Random seed 42, so the same subset can be built again.
 - Only reviews with at least 3 characters and at least one image are kept. Exact duplicate texts are removed.
@@ -32,16 +40,36 @@ The full 5,000-review subset is in `data/dataset.csv` (one row per review; the l
 `data/dataset.jsonl` are not pushed because of their size. The images can be opened from the links in
 `image_urls`, or rebuilt with the notebook. `data/sample_100.csv` has 100 random rows for a quick look.
 
+This subset showed that only 4.4% of the reviews are neutral (218 reviews). That is too few for a model
+to learn the neutral class, so we made a second, class-balanced subset for the experiments.
+
+### 2. Balanced 12k subset (main data for the experiments)
+
+`data/dataset_balanced.csv` has **12,000 reviews: 4,000 negative, 4,000 neutral and 4,000 positive**,
+as planned in our proposal (Section 7.1, a class-balanced subset of about 10,000 to 20,000 reviews).
+It is built with `src/build_banglishrev_balanced.py`:
+
+- The script reads the whole review file once. It keeps reviews with text (at least 3 characters), a star
+  rating and at least one image. Exact duplicate texts are removed. This left 379,959 positive, 50,887
+  negative and 19,229 neutral reviews.
+- From these it takes a random sample for each label (seed 42), with at most 20 reviews from one product.
+  The 12,000 reviews come from 7,571 products.
+- Labels, `lang_group` and the buyer ID hash are made the same way as in the 5k subset.
+- Images are not stored. The notebook downloads the first image of each review from its URL.
+
 ## Repository structure
 
 ```
 notebooks/
-  banglishrev_5k_pipeline.ipynb   runs everything below in Colab, step by step
+  full_research_pipeline.ipynb    full research: data, EDA, models, fusion, SHAP, Grad-CAM, evaluation
+  banglishrev_5k_pipeline.ipynb   rebuilds the 5k subset and runs the first analysis
 src/
-  build_banglishrev_random5k.py   builds the 5,000-review subset from Hugging Face
-  dataset_stats.py                first analysis of the subset, makes the tables and charts
+  build_banglishrev_random5k.py   builds the random 5,000-review subset from Hugging Face
+  build_banglishrev_balanced.py   builds the balanced 12,000-review subset from Hugging Face
+  dataset_stats.py                first analysis of the 5k subset, makes the tables and charts
 data/
-  dataset.csv                     the full 5,000-review subset
+  dataset.csv                     the random 5,000-review subset
+  dataset_balanced.csv            the balanced 12,000-review subset (used for the models)
   sample_100.csv                  100 example rows
 results/
   summary.md                      numbers used in Chapter 1
@@ -52,9 +80,31 @@ docs/
 
 ## How to run
 
-### Option 1: Google Colab (easiest)
+### Full research notebook
 
-Open `notebooks/banglishrev_5k_pipeline.ipynb` with the "Open In Colab" button above and run all cells
+Open `notebooks/full_research_pipeline.ipynb` with the first "Open In Colab" button above, choose
+`Runtime -> Change runtime type -> T4 GPU`, and run all cells. It follows the methodology of our
+proposal (Section 7):
+
+1. Load and clean the balanced 12k subset, download the images
+2. Take out 500 reviews for manual labelling by two annotators (never used for training)
+3. EDA, including image size, brightness and sharpness
+4. Train / validation / test split (70/15/15), stratified by label, with each product in only one part
+5. Text models: TF-IDF + Logistic Regression, BanglishBERT, XLM-RoBERTa
+6. Image model: EfficientNet-B0
+7. Early fusion and late fusion, and a comparison of all models (RQ1, RQ2, H1)
+8. Explanations: SHAP for the text, Grad-CAM for the image, and text/image masking for the
+   contribution of each modality (RQ3, H2)
+9. Deletion test for the faithfulness of the explanations, and reviews where the stars and the model disagree (RQ4)
+10. Cohen's kappa and the final results on the manual labels
+
+A full run takes about 45 to 60 minutes. Set `QUICK_TEST = True` in the settings cell to check the code
+on a few hundred reviews first. All results are saved in `work/outputs` (or in Google Drive with
+`USE_DRIVE = True`) and zipped at the end.
+
+### Option 1: First analysis in Google Colab
+
+Open `notebooks/banglishrev_5k_pipeline.ipynb` with the second "Open In Colab" button above and run all cells
 (Runtime -> Run all). It gets the code, builds the 5,000-review subset, checks that it matches ours
 (4,237 positive, 218 neutral, 545 negative), and makes all the tables and charts. No GPU is needed,
 and no login or token is needed to get the code.
@@ -69,7 +119,7 @@ pip install -r requirements.txt
 python src/dataset_stats.py
 ```
 
-To build the subset again from BanglishRev (this also downloads the images):
+To build the 5k subset again from BanglishRev (this also downloads the images):
 
 ```bash
 # 1. build the subset (downloads only what is needed, writes to ./out)
@@ -79,18 +129,24 @@ python src/build_banglishrev_random5k.py --target 5000 --zips 8
 python src/dataset_stats.py
 ```
 
+To build the balanced 12k subset again (reads about 2 GB over the internet, takes about 15 minutes):
+
+```bash
+python src/build_banglishrev_balanced.py --per-class 4000
+# the result is in out_balanced/dataset_balanced.csv
+```
+
 ## Progress
 
 - [x] Thesis proposal
 - [x] Built the random 5,000-review subset
 - [x] First analysis of the subset ([results/summary.md](results/summary.md))
-- [ ] Exploratory data analysis (more charts, image quality)
-- [ ] Manual labelling of about 500 reviews to check the weak labels
-- [ ] Text cleaning and image preprocessing, train/validation/test split (70/15/15)
-- [ ] Baseline: TF-IDF + Logistic Regression
-- [ ] Text models (BanglishBERT, XLM-R), image model (EfficientNet-B0)
-- [ ] Multimodal fusion (early and late)
-- [ ] Explanations with SHAP and Grad-CAM
+- [x] Built the balanced 12,000-review subset for the experiments
+- [x] Full research notebook: EDA with image quality, cleaning, split, all models, fusion, SHAP,
+      Grad-CAM, modality masking, deletion test and kappa
+- [ ] Full run on a GPU and the results tables for Chapter 4
+- [ ] Manual labelling of the 500 annotation reviews (two annotators)
+- [ ] Checking about 50 explanations by hand
 
 ## First results on the subset
 
