@@ -78,10 +78,8 @@ of the predicted class goes down. `image_share` = image drop / (text drop + imag
 | Positive | 0.461 | 0.030 | 0.130 |
 | Long reviews | 0.471 | 0.030 | 0.133 |
 | Short reviews | 0.419 | 0.043 | 0.166 |
-| Emoji / other script | 0.206 | 0.102 | 0.471 |
 
-The model depends mostly on the text. The image is used a little more for short reviews and
-for reviews that are mostly emojis. Results by main category are in the notebook (image share
+The model depends mostly on the text. The image is used a little more for short reviews. Results by main category are in the notebook (image share
 from 0.105 to 0.176).
 
 ## Faithfulness of the explanations (deletion test)
@@ -100,7 +98,7 @@ larger for text, which matches the masking result above. In several Grad-CAM exa
 
 ## Stars and text that disagree
 
-In 184 of the 1,576 test reviews (11.7%) the best model says something different from the
+In 184 of the 1,576 test reviews (11.7%) the best text model (XLM-RoBERTa) says something different from the
 stars with a confidence of 0.8 or more.
 
 | Stars say \ model says | Negative | Neutral | Positive |
