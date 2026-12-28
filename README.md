@@ -75,6 +75,8 @@ data/
   dataset.csv                     the random 5,000-review subset
   dataset_balanced.csv            the balanced 12,000-review subset (used for the models)
   sample_100_dataset.csv          100 example rows of the 5k subset
+annotation/
+  annotation_A.csv, annotation_B.csv   the 500 reviews for manual labelling (guide in annotation/README.md)
 results/
   summary.md, figures/            numbers and charts of the 5k subset (Chapter 1, Tables 1.2 to 1.5)
   balanced/                       numbers and charts of the balanced 12k subset (Table 1.6)
@@ -151,7 +153,7 @@ python src/build_banglishrev_balanced.py --per-class 4000
 - [x] Full research notebook: EDA with image quality, cleaning, split, all models, fusion, SHAP,
       Grad-CAM, modality masking, deletion test and kappa
 - [x] First full run on a Colab T4 GPU ([results/full_run/summary.md](results/full_run/summary.md))
-- [ ] Manual labelling of the 500 annotation reviews (two annotators)
+- [ ] Manual labelling of the 500 annotation reviews (two annotators, [annotation/](annotation/README.md))
 - [ ] Checking about 50 explanations by hand
 
 ## First results on the subset
